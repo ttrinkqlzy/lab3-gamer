@@ -15,6 +15,7 @@ class Product extends Model
      * Поля, которые разрешено массово заполнять
      */
     protected $fillable = [
+        'user_id',
         'type',
         'title',
         'short_desc',
@@ -42,5 +43,9 @@ class Product extends Model
         return $this->released_at
             ? Carbon::parse($this->released_at)->format('d.m.Y')
             : '-';
+    }
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }
