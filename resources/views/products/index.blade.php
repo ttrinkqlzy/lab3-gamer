@@ -13,6 +13,7 @@
             Вы вошли как: <strong>{{ Auth::user()->name }}</strong> 
             @if(Auth::user()->is_admin) <span class="badge bg-danger">Админ</span> @endif
         </div>
+        <a href="{{ route('users.index') }}" class="btn btn-sm btn-outline-light">Все продавцы</a>
         <div class="d-flex gap-2">
             <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-outline-light">Профиль</a>
             <form method="POST" action="{{ route('logout') }}">

@@ -18,6 +18,7 @@
                 </a>
             </div>
             <div class="d-flex align-items-center gap-3">
+                <a href="{{ route('users.index') }}" class="btn btn-sm btn-outline-light">Все продавцы</a>
                 <span>
                     Вы вошли как: <strong>{{ Auth::user()->name }}</strong>
                     @if(Auth::user()->is_admin) <span class="badge bg-danger">Админ</span> @endif

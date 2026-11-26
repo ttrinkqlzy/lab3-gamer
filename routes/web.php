@@ -12,9 +12,10 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-//список товаров конкретного пользователя по ID
-Route::get('/users/{username}/products', [ProductController::class, 'index'])->name('products.index');
-
+    //список товаров конкретного пользователя по ID
+    Route::get('/users/{username}/products', [ProductController::class, 'index'])->name('products.index');
+    //список всех продавцов
+    Route::get('/users', [\App\Http\Controllers\UserController::class, 'index'])->name('users.index');
     //только для авторизованных пользователей
     Route::middleware('auth')->group(function () {
     //создание, редактирование и удаление товаров
