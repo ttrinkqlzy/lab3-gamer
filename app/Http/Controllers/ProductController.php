@@ -72,7 +72,7 @@ class ProductController extends Controller
 
         $product->update($validated);
 
-        return redirect()->route('products.index', auth()->user()->username)
+        return redirect()->route('products.index', $product->user->username)
             ->with('success', 'Товар обновлён');
     }
 
@@ -80,8 +80,11 @@ class ProductController extends Controller
     public function destroy(Product $product)
     {
         $this->authorize('delete-product', $product);
-        $product->delete(); //SoftDeletes запись остаётся но помечается deleted_at
-        return redirect()->route('products.index', auth()->user()->username)
+        
+        $username = $product->user->username;
+        $product->delete();
+        
+        return redirect()->route('products.index', $username)
             ->with('success', 'Товар удалён');
     }
 
