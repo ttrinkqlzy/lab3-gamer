@@ -8,11 +8,14 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    //список всех товаров (главная страница)
-    public function index()
+    //список всех товаров конкретного пользователя
+    public function index(\App\Models\User $user)
     {
-        $products = Product::orderBy('id', 'desc')->get();
-        return view('products.index', compact('products'));
+        //берем товары только этого пользователя
+        $products = $user->products()->orderBy('id', 'desc')->get();
+        
+        //передаем $user в шаблон, чтобы знать, чью страницу мы смотрим
+        return view('products.index', compact('products', 'user'));
     }
 
     //форма создания нового товара
@@ -26,13 +29,17 @@ class ProductController extends Controller
     {
         $validated = $this->validateProduct($request);
 
+        //записываем ID текущего пользователя
+        $validated['user_id'] = auth()->id();
+
         if ($request->hasFile('image')) {
             $validated['image'] = $this->saveResizedImage($request->file('image'));
         }
 
         Product::create($validated);
 
-        return redirect()->route('products.index')
+        //редиректим на страницу текущего пользователя
+        return redirect()->route('products.index', auth()->id())
             ->with('success', 'Товар успешно добавлен');
     }
 
@@ -51,7 +58,7 @@ class ProductController extends Controller
     //обновление товара
     public function update(Request $request, Product $product)
     {
-        $validated = $this->validateProduct($request);
+        $validated = $this->validateProduct($request, $product);
 
         if ($request->hasFile('image')) {
             if ($product->image) {
@@ -62,7 +69,7 @@ class ProductController extends Controller
 
         $product->update($validated);
 
-        return redirect()->route('products.index')
+        return redirect()->route('products.index', auth()->id())
             ->with('success', 'Товар обновлён');
     }
 
@@ -70,7 +77,7 @@ class ProductController extends Controller
     public function destroy(Product $product)
     {
         $product->delete(); //SoftDeletes запись остаётся но помечается deleted_at
-        return redirect()->route('products.index')
+        return redirect()->route('products.index', auth()->id())
             ->with('success', 'Товар удалён');
     }
 

@@ -10,7 +10,7 @@
 
 <nav class="navbar navbar-expand-lg gamer-navbar container">
     <div class="container-fluid">
-        <a class="navbar-brand" href="{{ route('products.index') }}">
+        <a class="navbar-brand" href="{{ route('products.index', $user->id) }}">
             <span class="brand-icon">🛒</span>Геймер.ру
         </a>
         <div class="d-flex gap-2">
@@ -21,7 +21,7 @@
 
 <div class="container my-5">
     <h1 class="page-title mb-4">Геймер.ру: устройства для чемпионов</h1>
-
+    <h4 class="text-muted mb-4">Товары пользователя: <strong>{{ $user->name }}</strong> (ID: {{ $user->id }})</h4>
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
