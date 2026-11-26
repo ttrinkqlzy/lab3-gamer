@@ -1,36 +1,40 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-
-        <title>{{ config('app.name', 'Laravel') }}</title>
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
-            @include('layouts.navigation')
-
-            <!-- Page Heading -->
-            @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
-
-            <!-- Page Content -->
-            <main>
-                {{ $slot }}
-            </main>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ config('app.name', 'Геймер.ру') }}</title>
+    <!-- Твой CSS -->
+    <link rel="stylesheet" href="{{ asset('css/main.css') }}">
+</head>
+<body>
+    <!-- Верхняя панель -->
+    <div class="bg-dark text-white py-2 mb-4">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <a href="{{ route('products.index', auth()->user()->username) }}" class="text-white text-decoration-none fs-5">
+                    🛒 Геймер.ру
+                </a>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span>
+                    Вы вошли как: <strong>{{ Auth::user()->name }}</strong>
+                    @if(Auth::user()->is_admin) <span class="badge bg-danger">Админ</span> @endif
+                </span>
+                <a href="{{ route('products.index', auth()->user()->username) }}" class="btn btn-sm btn-outline-light">Мои товары</a>
+                <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-outline-light">Профиль</a>
+                <form method="POST" action="{{ route('logout') }}" class="m-0">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-danger">Выйти</button>
+                </form>
+            </div>
         </div>
-    </body>
+    </div>
+
+    <!-- Основной контент -->
+    <main class="container my-5">
+        {{ $slot }}
+    </main>
+</body>
 </html>

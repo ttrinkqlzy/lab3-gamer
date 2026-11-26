@@ -9,10 +9,10 @@
 
 <nav class="navbar navbar-expand-lg gamer-navbar container">
     <div class="container-fluid">
-        <a class="navbar-brand" href="{{ route('products.index', auth()->id()) }}">
+        <a class="navbar-brand" href="{{ route('products.index', auth()->user()->username) }}">
             <span class="brand-icon">🛒</span>Геймер.ру
         </a>
-        <a href="{{ route('products.index', auth()->id()) }}" class="btn btn-load">← На главную</a>
+        <a href="{{ route('products.index', auth()->user()->username) }}" class="btn btn-load">← На главную</a>
     </div>
 </nav>
 
@@ -38,7 +38,7 @@
 
             <div class="d-flex flex-wrap gap-2 mt-4">
                 <a href="{{ route('products.edit', $product) }}" class="btn btn-primary">Изменить</a>
-                <a href="{{ route('products.index', auth()->id()) }}" class="btn btn-secondary">Назад</a>
+                <a href="{{ route('products.index', auth()->user()->username) }}" class="btn btn-secondary">Назад</a>
                 <form action="{{ route('products.destroy', $product) }}" method="POST" onsubmit="return confirm('Удалить товар?')" class="d-flex">
                     @csrf
                     @method('DELETE')

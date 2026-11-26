@@ -9,12 +9,13 @@ use Illuminate\Support\Facades\Storage;
 class ProductController extends Controller
 {
     //список всех товаров конкретного пользователя
-    public function index(\App\Models\User $user)
+    public function index($username)
     {
-        //берем товары только этого пользователя
-        $products = $user->products()->orderBy('id', 'desc')->get();
+        //ищем пользователя по нику
+        $user = \App\Models\User::where('username', $username)->firstOrFail();
         
-        //передаем $user в шаблон, чтобы знать, чью страницу мы смотрим
+        $products = $user->products()->withTrashed()->orderBy('id', 'desc')->get();
+        
         return view('products.index', compact('products', 'user'));
     }
 
@@ -30,7 +31,7 @@ class ProductController extends Controller
         $validated = $this->validateProduct($request);
 
         //записываем ID текущего пользователя
-        $validated['user_id'] = auth()->id();
+        $validated['user_id'] = auth()->user()->username;
 
         if ($request->hasFile('image')) {
             $validated['image'] = $this->saveResizedImage($request->file('image'));
@@ -39,7 +40,7 @@ class ProductController extends Controller
         Product::create($validated);
 
         //редиректим на страницу текущего пользователя
-        return redirect()->route('products.index', auth()->id())
+        return redirect()->route('products.index', auth()->user()->username)
             ->with('success', 'Товар успешно добавлен');
     }
 
@@ -52,12 +53,14 @@ class ProductController extends Controller
     //форма редактирования
     public function edit(Product $product)
     {
+        $this->authorize('update-product', $product);
         return view('products.edit', compact('product'));
     }
 
     //обновление товара
     public function update(Request $request, Product $product)
     {
+        $this->authorize('update-product', $product);
         $validated = $this->validateProduct($request, $product);
 
         if ($request->hasFile('image')) {
@@ -69,15 +72,16 @@ class ProductController extends Controller
 
         $product->update($validated);
 
-        return redirect()->route('products.index', auth()->id())
+        return redirect()->route('products.index', auth()->user()->username)
             ->with('success', 'Товар обновлён');
     }
 
     //мягкое удаление товара
     public function destroy(Product $product)
     {
+        $this->authorize('delete-product', $product);
         $product->delete(); //SoftDeletes запись остаётся но помечается deleted_at
-        return redirect()->route('products.index', auth()->id())
+        return redirect()->route('products.index', auth()->user()->username)
             ->with('success', 'Товар удалён');
     }
 
@@ -142,7 +146,7 @@ class ProductController extends Controller
         $srcH = imagesy($source);
 
         //вычисляем новые размеры с сохранением пропорций
-        $ratio = min($maxWidth / $srcW, $maxHeight / $srcH, 1); // 1 не увеличиваем маленькие картинки
+        $ratio = min($maxWidth / $srcW, $maxHeight / $srcH, 1); //1 не увеличиваем маленькие картинки
         $newW = (int) round($srcW * $ratio);
         $newH = (int) round($srcH * $ratio);
 
@@ -172,9 +176,9 @@ class ProductController extends Controller
         //сохраняем файл в нужном формате
         match ($mime) {
             'image/jpeg', 'image/jpg' => imagejpeg($dest, $fullPath, 85),
-            'image/png'               => imagepng($dest, $fullPath),
-            'image/gif'               => imagegif($dest, $fullPath),
-            'image/webp'              => imagewebp($dest, $fullPath, 85),
+            'image/png'=> imagepng($dest, $fullPath),
+            'image/gif'  => imagegif($dest, $fullPath),
+            'image/webp' => imagewebp($dest, $fullPath, 85),
         };
 
         //освобождаем память
@@ -182,5 +186,29 @@ class ProductController extends Controller
         imagedestroy($dest);
 
         return $relativePath;
+    }
+    //восстановление мягко удаленного товара
+    public function restore(Product $product)
+    {
+        $this->authorize('restore-product', $product);
+        
+        $product->restore(); // Снимает метку deleted_at
+        
+        return redirect()->back()->with('success', 'Товар восстановлен');
+    }
+
+    //полное удаление из базы безвозвратно
+    public function forceDelete(Product $product)
+    {
+        $this->authorize('force-delete-product', $product);
+        
+        //если есть картинка удаляем её из хранилища
+        if ($product->image) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($product->image);
+        }
+        
+        $product->forceDelete(); //удаляет навсегда
+        
+        return redirect()->back()->with('success', 'Товар удален навсегда');
     }
 }

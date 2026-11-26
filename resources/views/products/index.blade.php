@@ -7,7 +7,21 @@
     <link rel="stylesheet" href="{{ asset('css/main.css') }}">
 </head>
 <body>
-
+<div class="bg-dark text-white py-2 mb-4">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div>
+            Вы вошли как: <strong>{{ Auth::user()->name }}</strong> 
+            @if(Auth::user()->is_admin) <span class="badge bg-danger">Админ</span> @endif
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-outline-light">Профиль</a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="btn btn-sm btn-danger">Выйти</button>
+            </form>
+        </div>
+    </div>
+</div>
 <nav class="navbar navbar-expand-lg gamer-navbar container">
     <div class="container-fluid">
         <a class="navbar-brand" href="{{ route('products.index', $user->id) }}">
@@ -49,12 +63,36 @@
                             <p class="text-muted small mb-2">Дата релиза: {{ $product->released_at_formatted }}</p>
                             <div class="d-flex flex-wrap gap-2 mt-auto">
                                 <a href="{{ route('products.show', $product) }}" class="btn btn-primary btn-sm flex-grow-1">Подробнее</a>
-                                <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-secondary btn-sm flex-grow-1">Изменить</a>
-                                <form action="{{ route('products.destroy', $product) }}" method="POST" onsubmit="return confirm('Удалить товар?')" class="flex-grow-1 d-flex">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm w-100">Удалить</button>
-                                </form>
+
+                                @if($product->trashed())
+                                    {{-- Если товар удален (виден только админу) --}}
+                                    @can('restore-product')
+                                        <form action="{{ route('products.restore', $product) }}" method="POST" class="flex-grow-1 d-flex">
+                                            @csrf
+                                            <button type="submit" class="btn btn-success btn-sm w-100">Восстановить</button>
+                                        </form>
+                                    @endcan
+                                    @can('force-delete-product')
+                                        <form action="{{ route('products.force-delete', $product) }}" method="POST" onsubmit="return confirm('Удалить навсегда?')" class="flex-grow-1 d-flex">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-dark btn-sm w-100">Удалить навсегда</button>
+                                        </form>
+                                    @endcan
+                                @else
+                                    {{-- Если товар активен --}}
+                                    @can('update-product', $product)
+                                        <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-secondary btn-sm flex-grow-1">Изменить</a>
+                                    @endcan
+                                    
+                                    @can('delete-product', $product)
+                                        <form action="{{ route('products.destroy', $product) }}" method="POST" onsubmit="return confirm('Удалить товар?')" class="flex-grow-1 d-flex">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm w-100">Удалить</button>
+                                        </form>
+                                    @endcan
+                                @endif
                             </div>
                         </div>
                     </div>

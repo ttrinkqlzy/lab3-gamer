@@ -9,10 +9,10 @@
 
 <nav class="navbar navbar-expand-lg gamer-navbar container">
     <div class="container-fluid">
-        <a class="navbar-brand" href="{{ route('products.index', auth()->id()) }}">
+        <a class="navbar-brand" href="{{ route('products.index', auth()->user()->username) }}">
             <span class="brand-icon">🛒</span>Геймер.ру
         </a>
-        <a href="{{ route('products.index', auth()->id()) }}" class="btn btn-load">← На главную</a>
+        <a href="{{ route('products.index', auth()->user()->username) }}" class="btn btn-load">← На главную</a>
     </div>
 </nav>
 
@@ -25,7 +25,7 @@
         @include('products._form')
 
         <button type="submit" class="btn btn-primary">Обновить</button>
-        <a href="{{ route('products.index', auth()->id()) }}" class="btn btn-secondary">Отмена</a>
+        <a href="{{ route('products.index', auth()->user()->username) }}" class="btn btn-secondary">Отмена</a>
     </form>
 </div>
 
