@@ -48,4 +48,24 @@ class Product extends Model
     {
         return $this->belongsTo(User::class);
     }
+    /**
+     *проверка прав на уровне модели Events/Closures
+     */
+    protected static function booted(): void
+    {
+        //проверка при обновлении (update)
+        static::updating(function (Product $product) {
+            if (auth()->check() && auth()->id() !== $product->user_id && !auth()->user()->is_admin) {
+                throw new \Exception('Доступ запрещён: вы не можете редактировать чужой товар.');
+            }
+        });
+
+        //проверка при удалении (soft delete/force delete)
+        static::deleting(function (Product $product) {
+            //если пользователь авторизован и это не его товар и он не админ
+            if (auth()->check() && auth()->id() !== $product->user_id && !auth()->user()->is_admin) {
+                throw new \Exception('Доступ запрещён: вы не можете удалять чужой товар.');
+            }
+        });
+    }
 }
