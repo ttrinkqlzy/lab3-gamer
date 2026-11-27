@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Models;
-
+use Illuminate\Support\Facades\Auth;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -54,6 +54,17 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (User $user) {
+            if ($user->is_admin && $user->isDirty('is_admin')) {
+                static::where('id', '!=', $user->id ?? 0)
+                    ->where('is_admin', true)
+                    ->update(['is_admin' => false]);
+            }
+        });
     }
     public function products()
     {

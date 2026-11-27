@@ -9,7 +9,7 @@
         </div>
 
         <div class="mb-3">
-            <label for="username" class="form-label fw-bold">Никнейм (для ссылки)</label>
+            <label for="username" class="form-label fw-bold">Никнейм</label>
             <input id="username" type="text" name="username" value="{{ old('username') }}" required autofocus autocomplete="username" class="form-control" placeholder="например, razer">
             @error('username') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
         </div>
