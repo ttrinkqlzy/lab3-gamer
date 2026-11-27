@@ -213,4 +213,25 @@ class ProductController extends Controller
         
         return redirect()->back()->with('success', 'Товар удален навсегда');
     }
+
+    public function trashed()
+    {
+        $this->authorize('restore-product', Product::class);
+        $products = Product::onlyTrashed()->with('user')->orderByDesc('deleted_at')->get();
+        return view('products.trashed', compact('products'));
+    }
+
+    public function restoreAll()
+    {
+        $this->authorize('restore-product', Product::class);
+        Product::onlyTrashed()->restore();
+        return back()->with('success', 'Все удалённые товары восстановлены');
+    }
+
+    public function forceDeleteAll()
+    {
+        $this->authorize('force-delete-product', Product::class);
+        Product::onlyTrashed()->forceDelete();
+        return back()->with('success', 'Все удалённые товары удалены навсегда');
+    }
 }

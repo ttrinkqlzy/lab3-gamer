@@ -12,7 +12,7 @@
         <a class="navbar-brand" href="{{ route('products.index', auth()->user()->username) }}">
             <span class="brand-icon">🛒</span>Геймер.ру
         </a>
-        {{-- «На главную» ведёт на витрину владельца товара --}}
+
         <a href="{{ route('products.index', $product->user->username) }}" class="btn btn-load">← На главную</a>
     </div>
 </nav>
@@ -31,7 +31,6 @@
         <div class="col-md-6">
             <span class="badge bg-dark mb-2">{{ $product->type }}</span>
 
-            {{-- Пометка «удалён» --}}
             @if($product->trashed())
                 <span class="badge bg-danger mb-2 ms-1">Удалён</span>
             @endif
@@ -45,7 +44,7 @@
 
             <div class="d-flex flex-wrap gap-2 mt-4">
                 @if($product->trashed())
-                    {{-- Товар мягко удалён — показываем восстановление и полное удаление (только админ) --}}
+                  
                     @can('restore-product')
                         <form action="{{ route('products.restore', $product) }}" method="POST" class="d-flex">
                             @csrf
@@ -61,7 +60,6 @@
                     @endcan
                     <a href="{{ route('products.index', $product->user->username) }}" class="btn btn-secondary">Назад</a>
                 @else
-                    {{-- Товар активен — изменить / удалить (если есть права) --}}
                     @can('update-product', $product)
                         <a href="{{ route('products.edit', $product) }}" class="btn btn-primary">Изменить</a>
                     @endcan

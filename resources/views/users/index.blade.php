@@ -17,10 +17,14 @@
         <div class="d-flex align-items-center gap-3">
             <span>Вы вошли как: <strong>{{ Auth::user()->name }}</strong></span>
             <a href="{{ route('products.index', auth()->user()->username) }}" class="btn btn-sm btn-outline-light">Мои товары</a>
+
             <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-outline-light">Профиль</a>
             <form method="POST" action="{{ route('logout') }}" class="m-0">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-danger">Выйти</button>
+            @if(Auth::user()->is_admin)
+                <a href="{{ route('products.trashed') }}" class="btn btn-sm btn-warning">Корзина</a>
+            @endif
             </form>
         </div>
     </div>
@@ -29,7 +33,7 @@
 <div class="container my-5">
     <h1 class="page-title mb-4">Продавцы на маркетплейсе</h1>
     <p class="text-muted mb-4">Выберите бренд, чтобы перейти на его витрину.</p>
-
+    
     <div class="row g-4">
         @foreach($users as $user)
             <div class="col-md-4">

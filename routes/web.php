@@ -27,7 +27,9 @@ Route::get('/', function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    
+    Route::get('/admin/trashed', [ProductController::class, 'trashed'])->name('products.trashed');
+    Route::post('/admin/trashed/restore-all', [ProductController::class, 'restoreAll'])->name('products.restore-all');
+    Route::delete('/admin/trashed/force-delete-all', [ProductController::class, 'forceDeleteAll'])->name('products.force-delete-all');
     //дашборд Breeze
     Route::get('/dashboard', function () {
         return view('dashboard');

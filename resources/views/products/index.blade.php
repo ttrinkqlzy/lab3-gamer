@@ -66,7 +66,6 @@
                                 <a href="{{ route('products.show', $product) }}" class="btn btn-primary btn-sm flex-grow-1">Подробнее</a>
 
                                 @if($product->trashed())
-                                    {{-- Если товар удален (виден только админу) --}}
                                     @can('restore-product')
                                         <form action="{{ route('products.restore', $product) }}" method="POST" class="flex-grow-1 d-flex">
                                             @csrf
