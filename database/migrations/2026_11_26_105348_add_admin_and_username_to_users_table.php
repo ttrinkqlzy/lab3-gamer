@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->boolean('is_admin')->default(false);
-            $table->string('username')->unique()->nullable(); // для расширенного уровня
+            $table->string('username')->unique()->nullable();
         });
     }
 

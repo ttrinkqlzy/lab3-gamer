@@ -10,9 +10,14 @@ class UserController extends Controller
     //список всех продавцов
     public function index()
     {
-        //берем всех пользователей
-        $users = User::orderBy('id', 'asc')->get();
-        
+        //подгружаем количество товаров и первые 3 товара для превью
+        $users = User::withCount('products')
+            ->with(['products' => function ($query) {
+                $query->latest()->take(3);
+            }])
+            ->orderBy('id', 'asc')
+            ->get();
+
         return view('users.index', compact('users'));
     }
 }

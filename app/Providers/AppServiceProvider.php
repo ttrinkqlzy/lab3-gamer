@@ -16,19 +16,18 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //1) создавать может любой авторизованный
         
-        //2) редактировать может только автор или админ
+        //редактировать может только автор или админ
         Gate::define('update-product', function (User $user, Product $product) {
             return $user->id === $product->user_id || $user->is_admin;
         });
 
-        //3) мягко удалять может только автор или админ
+        //мягко удалять может только автор или админ
         Gate::define('delete-product', function (User $user, Product $product) {
             return $user->id === $product->user_id || $user->is_admin;
         });
 
-        //4) восстанавливать и удалять навсегда может только админ
+        //восстанавливать и удалять навсегда может только админ
         Gate::define('restore-product', function (User $user) {
             return $user->is_admin;
         });

@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            // Делаем nullable, чтобы старые товары не удалились с ошибкой при миграции
+            //делаем nullable чтобы старые товары не удалились с ошибкой при миграции
             $table->foreignId('user_id')->nullable()->constrained()->cascadeOnDelete();
         });
     }

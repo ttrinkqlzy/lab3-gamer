@@ -13,7 +13,7 @@
     <label for="type" class="form-label">Тип товара</label>
     <select name="type" id="type" class="form-select" required data-validate="required">
         <option value="" disabled {{ old('type', $product->type ?? '') ? '' : 'selected' }}>— Выберите тип —</option>
-        @foreach(['Игровая мышь', 'Механическая клавиатура', 'Игровой коврик'] as $type)
+       @foreach(['Игровая мышь', 'Механическая клавиатура', 'Игровой коврик', 'Игровые наушники', 'Игровой монитор', 'Игровое кресло', 'Веб-камера', 'Микрофон'] as $type)
             <option value="{{ $type }}"
                 {{ old('type', $product->type ?? '') === $type ? 'selected' : '' }}>
                 {{ $type }}

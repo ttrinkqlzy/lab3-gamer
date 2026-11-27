@@ -30,8 +30,7 @@ class ProductController extends Controller
     {
         $validated = $this->validateProduct($request);
 
-        //записываем ID текущего пользователя
-        $validated['user_id'] = auth()->user()->username;
+        $validated['user_id'] = auth()->id();
 
         if ($request->hasFile('image')) {
             $validated['image'] = $this->saveResizedImage($request->file('image'));
@@ -97,7 +96,7 @@ class ProductController extends Controller
             ->whereNull('deleted_at');
 
         return $request->validate([
-            'type'  => 'required|in:Игровая мышь,Механическая клавиатура,Игровой коврик',
+            'type'  => 'required|in:Игровая мышь,Механическая клавиатура,Игровой коврик,Игровые наушники, Игровой монитор,Игровое кресло,Веб-камера,Микрофон',
             'title' => ['required', 'string', 'max:255', 'regex:/^[а-яА-ЯёЁa-zA-Z0-9\s\-]+$/u', $titleUnique],
             'short_desc' => 'required|string|max:255',
             'full_desc' => 'required|string',
