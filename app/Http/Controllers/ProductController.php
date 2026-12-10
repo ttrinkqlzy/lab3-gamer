@@ -14,9 +14,75 @@ class ProductController extends Controller
         //ищем пользователя по нику
         $user = \App\Models\User::where('username', $username)->firstOrFail();
         
-        $products = $user->products()->withTrashed()->orderBy('id', 'desc')->get();
+        //показываем только активные товары
+        $products = $user->products()->orderBy('id', 'desc')->get();
         
-        return view('products.index', compact('products', 'user'));
+        $isOwner = auth()->check() && auth()->id() === $user->id;
+        $isAdmin = auth()->check() && auth()->user()->is_admin;
+        
+        //проверяем подписан ли текущий пользователь на этого
+        $isSubscribed = false;
+        $isPartner = false;
+        if (auth()->check() && !$isOwner) {
+            $pivot = \DB::table('friends_users')
+                ->where('user_id', auth()->id())
+                ->where('friend_id', $user->id)
+                ->first();
+            if ($pivot) {
+                $isSubscribed = true;
+                $isPartner = $pivot->status === 'partner';
+            }
+        }
+        
+        //счетчики подписок этого пользователя
+        $partnersCount = $user->friends()->wherePivot('status', 'partner')->count();
+        //считаем только односторонние подписки
+        $subscribersCount = $user->subscribers()->wherePivot('status', 'subscribed')->count();
+        
+        return view('products.index', compact(
+            'products', 'user', 'isOwner', 'isAdmin',
+            'isSubscribed', 'isPartner', 'partnersCount', 'subscribersCount'
+        ));
+    }
+
+    //корзина конкретного пользователя для владельца или админа
+    public function trashedByUser($username)
+    {
+        $user = \App\Models\User::where('username', $username)->firstOrFail();
+        
+        $isOwner = auth()->check() && auth()->id() === $user->id;
+        $isAdmin = auth()->check() && auth()->user()->is_admin;
+        
+        //проверяем права на просмотр корзины
+        if (!$isOwner && !$isAdmin) {
+            abort(403, 'У вас нет прав на просмотр корзины этого пользователя');
+        }
+        
+        $products = $user->products()->onlyTrashed()->orderByDesc('deleted_at')->get();
+        
+        return view('products.trashed_by_user', compact('products', 'user'));
+    }
+
+    //лента новых товаров от друзей
+    public function feed()
+    {
+        $me = auth()->user();
+        
+        $friendIds = \DB::table('friends_users')
+            ->where('user_id', $me->id)
+            ->pluck('friend_id')
+            ->toArray();
+        
+        //подгружаем товары, считаем комменты и берем только 1 последний для превью
+        $products = Product::whereIn('user_id', $friendIds)
+            ->withCount('comments')
+            ->with(['user', 'comments' => function ($query) {
+                $query->latest()->take(1);
+            }, 'comments.user'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+        
+        return view('products.feed', compact('products', 'friendIds'));
     }
 
     //форма создания нового товара
@@ -46,7 +112,27 @@ class ProductController extends Controller
     //детальная страница товара
     public function show(Product $product)
     {
-        return view('products.show', compact('product'));
+        //если товар удален проверяем права
+        if ($product->trashed()) {
+            $isOwner = auth()->check() && auth()->id() === $product->user_id;
+            $isAdmin = auth()->check() && auth()->user()->is_admin;
+            
+            //посторонним показываем 404
+            if (!$isOwner && !$isAdmin) {
+                abort(404);
+            }
+        }
+        
+        //получаем ID друзей текущего пользователя для подсветки
+        $friendIds = [];
+        if (auth()->check()) {
+            $friendIds = \DB::table('friends_users')
+                ->where('user_id', auth()->id())
+                ->pluck('friend_id')
+                ->toArray();
+        }
+        
+        return view('products.show', compact('product', 'friendIds'));
     }
 
     //форма редактирования

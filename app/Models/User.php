@@ -56,6 +56,28 @@ class User extends Authenticatable
         ];
     }
 
+    //связь с отзывами пользователя
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    //связь с теми на кого я подписан
+    public function friends()
+    {
+        return $this->belongsToMany(User::class, 'friends_users', 'user_id', 'friend_id')
+            ->withPivot('status')
+            ->withTimestamps();
+    }
+
+    //связь с теми кто подписан на меня
+    public function subscribers()
+    {
+        return $this->belongsToMany(User::class, 'friends_users', 'friend_id', 'user_id')
+            ->withPivot('status')
+            ->withTimestamps();
+    }
+
     protected static function booted(): void
     {
         static::saving(function (User $user) {

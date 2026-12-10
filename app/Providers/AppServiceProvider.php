@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 use App\Models\User;
 use App\Models\Product;
+use Illuminate\Pagination\Paginator;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,7 +17,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        
+        //включаем русскую локализацию для дат
+        \Carbon\Carbon::setLocale('ru');
+        //включаем Bootstrap 5 для пагинации
+        Paginator::useBootstrapFive();
         //редактировать может только автор или админ
         Gate::define('update-product', function (User $user, Product $product) {
             return $user->id === $product->user_id || $user->is_admin;

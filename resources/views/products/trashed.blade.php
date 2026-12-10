@@ -56,7 +56,7 @@
                                 <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center text-white" style="height: 200px;">Нет фото</div>
                             @endif
                             <span class="card-type">{{ $product->type }}</span>
-                    
+                            <span class="badge bg-danger position-absolute top-0 end-0 m-2">Удалён</span>
                         </div>
                         <div class="card-body d-flex flex-column">
                             <h5 class="card-title">{{ $product->title }}</h5>

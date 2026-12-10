@@ -48,6 +48,11 @@ class Product extends Model
     {
         return $this->belongsTo(User::class);
     }
+    //связь с комментариями к товару
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
     /**
      *проверка прав на уровне модели Events/Closures
      */

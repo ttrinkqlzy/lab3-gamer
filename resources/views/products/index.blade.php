@@ -13,8 +13,17 @@
             Вы вошли как: <strong>{{ Auth::user()->name }}</strong> 
             @if(Auth::user()->is_admin) <span class="badge bg-danger">Админ</span> @endif
         </div>
+        <a href="{{ route('products.feed') }}" class="btn btn-sm btn-outline-light">Лента</a>
         <a href="{{ route('users.index') }}" class="btn btn-sm btn-outline-light">Все продавцы</a>
         <div class="d-flex gap-2">
+            <a href="{{ route('friends.index') }}" class="btn btn-sm btn-outline-light position-relative">
+                🔔
+                @if(Auth::user()->unreadNotifications->count() > 0)
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        {{ Auth::user()->unreadNotifications->count() }}
+                    </span>
+                @endif
+            </a>
             <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-outline-light">Профиль</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -30,13 +39,44 @@
         </a>
         <div class="d-flex gap-2">
             <a href="{{ route('products.create') }}" class="btn btn-primary">Добавить товар</a>
+            @if($isOwner || $isAdmin)
+                <a href="{{ route('products.trashed-by-user', $user->username) }}" class="btn btn-outline-light">Корзина</a>
+            @endif
         </div>
     </div>
 </nav>
 
 <div class="container my-5">
     <h1 class="page-title mb-4">Геймер.ру: устройства для чемпионов</h1>
-    <h4 class="text-muted mb-4">Товары пользователя: <strong>{{ $user->name }}</strong> (ID: {{ $user->id }})</h4>
+    <h4 class="text-muted mb-2">Товары пользователя: <strong>{{ $user->name }}</strong> (ID: {{ $user->id }})</h4>
+    
+    {{-- Счётчики и кнопка подписки --}}
+    <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
+        <span class="badge bg-secondary">Партнёры: {{ $partnersCount }}</span>
+        <span class="badge bg-secondary">Подписчики: {{ $subscribersCount }}</span>
+        
+        @auth
+            @if(!$isOwner && !$isAdmin)
+                @if($isSubscribed)
+                    <span class="badge bg-success">Вы подписаны @if($isPartner)(Партнёр)@endif</span>
+                    <form action="{{ route('friends.destroy', $user) }}" method="POST" class="m-0">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Отписаться</button>
+                    </form>
+                @else
+                    <form action="{{ route('friends.store', $user) }}" method="POST" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-primary">Подписаться</button>
+                    </form>
+                @endif
+            @endif
+        @endauth
+    </div>
+    
+    @if(session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
