@@ -31,13 +31,22 @@ class CreateMutualFriendship
                 ->where('friend_id', $user->id)
                 ->update(['status' => 'partner', 'updated_at' => now()]);
         } else {
-            //если нет создаем автоматическую обратную связь
+            //если нет, создаем сразу обоюдную дружбу
             DB::table('friends_users')->insert([
-                'user_id' => $friend->id,
-                'friend_id' => $user->id,
-                'status' => 'subscribed',
-                'created_at' => now(),
-                'updated_at' => now(),
+                [
+                    'user_id' => $user->id,
+                    'friend_id' => $friend->id,
+                    'status' => 'partner', //сразу партнер
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'user_id' => $friend->id,
+                    'friend_id' => $user->id,
+                    'status' => 'partner', //сразу партнер
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]
             ]);
         }
 

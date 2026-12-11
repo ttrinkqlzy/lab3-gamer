@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             //на кого подписываются
             $table->foreignId('friend_id')->constrained('users')->cascadeOnDelete();
-            //статус подписки (subscribed или partner)
+            //статус подписки
             $table->string('status')->default('subscribed');
             $table->timestamps();
         });

@@ -30,13 +30,13 @@ class FriendController extends Controller
         return back()->with('success', 'Уведомления прочитаны');
     }
 
-    //подписка на пользователя
+    //подписка на пользователя (теперь это сразу дружба)
     public function store(User $user)
     {
         $me = auth()->user();
         
         if ($me->id === $user->id) {
-            return back()->with('error', 'Нельзя подписаться на самого себя');
+            return back()->with('error', 'Нельзя добавить в друзья самого себя');
         }
         
         $exists = DB::table('friends_users')
@@ -45,22 +45,13 @@ class FriendController extends Controller
             ->exists();
         
         if ($exists) {
-            return back()->with('error', 'Вы уже подписаны на этого пользователя');
+            return back()->with('error', 'Вы уже друзья с этим пользователем');
         }
         
-        //создаем одностороннюю подписку
-        DB::table('friends_users')->insert([
-            'user_id' => $me->id,
-            'friend_id' => $user->id,
-            'status' => 'subscribed',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-        
-        //вызываем событие обоюдной дружбы
+        //вызываем событие, которое создаст сразу обоюдную дружбу
         event(new \App\Events\FriendAdded($me, $user));
         
-        return back()->with('success', 'Вы подписались на пользователя');
+        return back()->with('success', 'Теперь вы партнёры');
     }
     
     //отписка от пользователя

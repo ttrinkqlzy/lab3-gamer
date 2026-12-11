@@ -42,8 +42,13 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
-    ],
 
+        //guard для rest api через passport
+        'api' => [
+            'driver' => 'passport',
+            'provider' => 'users',
+        ],
+    ],
     /*
     |--------------------------------------------------------------------------
     | User Providers

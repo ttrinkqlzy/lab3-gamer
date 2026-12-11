@@ -18,7 +18,7 @@ return new class extends Migration
             //связь с пользователем который оставил комментарий
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->text('text');
-            //для мягкого удаления комментариев
+            //мягкое удаление
             $table->softDeletes();
             $table->timestamps();
         });

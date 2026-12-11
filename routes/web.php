@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +38,8 @@ Route::get('/', function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    //маршрут выдачи персонального api токена
+    Route::post('/profile/api-token', [ApiTokenController::class, 'store'])->name('profile.api-token');
     Route::get('/admin/trashed', [ProductController::class, 'trashed'])->name('products.trashed');
     Route::post('/admin/trashed/restore-all', [ProductController::class, 'restoreAll'])->name('products.restore-all');
     Route::delete('/admin/trashed/force-delete-all', [ProductController::class, 'forceDeleteAll'])->name('products.force-delete-all');

@@ -1,0 +1,54 @@
+@baseUrl = http://127.0.0.1:8000/api
+@token = eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIwMWEyNjA3OC1jMjhmLTdjYjQtYmM2Ny0zNTEzMDEyODhlZTgiLCJqdGkiOiI4MTFkZGI5Y2Q5NDk3Mjg3NjA1Mzk4YTg4MDg1NjQyODI5MWU1NzgyOWU4N2ZmMDFmZWVkNDE3ODIwZjA5NmYzNTY1Y2YyYTRmNzZkNmEwMCIsImlhdCI6MTc5Njk5MTIzNi43MDMyOTMsIm5iZiI6MTc5Njk5MTIzNi43MDMyOTksImV4cCI6MTgyODUyNzIzNi42NjM5NTcsInN1YiI6IjQiLCJzY29wZXMiOltdfQ.eDnF2zqIjJmx3j1x7llc14iNVNsj069vcX_pn0Hbi-TJ03jt3_YB0JM4AcnlwFwBUVFIi7UEhJtxeIwN11aMqaLZRptQajVKlNazLfEW_cu6Fg2gHIBCr0EmNmuiEFwWYR8B-TXyTgcZmVwkXwvYaypCNIolfaDlOnJ63m2-P0ogbdYD4qNl9DDxFSgR1JwaEoHaFm7j5DVcj0AKR41QDTR2RyTWEfctVxZVIDTrJNBrdMaMXs6HLwyF4NuVIq2RIY2qlWJ1J6nCCpyjdW3rLHmWiTd_4DYfFKqvdIWx0DsNCa9fpRJkEciL7Y5Ark4w0H3Ibpub-VHBaMRJ6XipMIvLNYK4SftHdTaI1lFLP9T1TsFtgGroU6KNZfhDAqZieZSl30C6zbztolJ4Hphx8eBoK4Wn5PEy1pTlf9VaUFYfy0CZOACauS6gCZlGARm-qiKJ5x4tv8GO0pF3FMRdQ_57fgJ3Tyn_fAaPE56CfOUaceVB8pH3THW63oa_-F36A2YHLOZvS5VIhTjMAkU_pxG_QKiXIVdVBZbzCRCr4xBgLdclky-I_fN1tQNfKwFgse4QDm2nXuqb5UKEzPpGCYUSVhT-nZxSSrehKKi3WGdbN0sOXm-2I65z5P19tqcR8H5umUPTI2kxd9NnnxBlaTE26osQLN0ylVIzlES-ZCQ
+
+###Получить все товары GET
+GET {{baseUrl}}/products
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###2. Получить один товар GET
+GET {{baseUrl}}/products/3
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###3. Создать товар POST
+POST {{baseUrl}}/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "title": "Тестовая мышььььь",
+    "type": "Игровая мышь",
+    "short_desc": "Краткое описание",
+    "full_desc": "Полное описание товара",
+    "hint_word": "мышь",
+    "hint_text": "подсказка",
+    "released_at": "2024-05-20"
+}
+
+###4. Обновить товар PUT
+PUT {{baseUrl}}/products/31
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "title": "АААААААААААААААААААА"
+}
+
+###5. Получить все комментарии GET
+GET {{baseUrl}}/comments
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###6. Создать комментарий POST
+POST {{baseUrl}}/comments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "product_id": 31,
+    "text": "Отличный товар не рекомендую!"
+}

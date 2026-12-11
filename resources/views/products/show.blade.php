@@ -78,7 +78,7 @@
             <div class="col-12">
                 <h3 class="page-title mb-4">Отзывы</h3>
 
-                {{-- Вывод сообщений --}}
+                {{-- вывод сообщений --}}
                 @if(session('success'))
                     <div class="alert alert-success">{{ session('success') }}</div>
                 @endif
@@ -86,7 +86,7 @@
                     <div class="alert alert-danger">{{ session('error') }}</div>
                 @endif
 
-                {{-- Форма добавления отзыва (только если товар не удален) --}}
+                {{-- форма добавления отзыва (только если товар не удален) --}}
                 @if(!$product->trashed())
                     @auth
                     <div class="card mb-4">
@@ -106,7 +106,7 @@
                     <div class="alert alert-warning">Товар удален. Оставлять новые отзывы нельзя.</div>
                 @endif
 
-                {{-- Список отзывов включая удаленные --}}
+                {{-- список отзывов включая удаленные --}}
                 @php
                     $comments = $product->comments()->withTrashed()->latest()->get();
                 @endphp
@@ -123,14 +123,14 @@
                     @endphp
 
                     @if($showComment)
-                    {{-- Если друг то добавляем зеленую рамку --}}
+                    {{-- если друг то добавляем зеленую рамку --}}
                     <div class="card mb-3 {{ $isTrashed ? 'border-danger opacity-75' : ($isFriend ? 'border-success border-2' : '') }}">
-                        {{-- Если друг красим фон в легкий зеленый --}}
+                        {{-- если друг красим фон в легкий зеленый --}}
                         <div class="card-body {{ $isFriend && !$isTrashed ? 'bg-success bg-opacity-10' : '' }}">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div>
                                     <strong>{{ $comment->user->name ?? 'Удаленный пользователь' }}</strong>
-                                    {{-- Добавляем бейдж друга --}}
+                                    {{-- добавляем бейдж друга --}}
                                     @if($isFriend && !$isTrashed)
                                         <span class="badge bg-success ms-1">🤝 Друг</span>
                                     @endif
@@ -142,7 +142,7 @@
                                 </div>
                                 @if(auth()->check())
                                     <div class="d-flex gap-2">
-                                        {{-- Кнопка удаления --}}
+                                        {{-- кнопка удаления --}}
                                         @if(($isAdmin || auth()->id() === $comment->user_id || $isOwner) && !$isTrashed)
                                             <form action="{{ route('comments.destroy', $comment) }}" method="POST" onsubmit="return confirm('Удалить отзыв?')">
                                                 @csrf
@@ -151,7 +151,7 @@
                                             </form>
                                         @endif
                                         
-                                        {{-- Кнопка восстановления для админа --}}
+                                        {{-- кнопка восстановления для админа --}}
                                         @if($isTrashed && $isAdmin)
                                             <form action="{{ route('comments.restore', $comment) }}" method="POST">
                                                 @csrf

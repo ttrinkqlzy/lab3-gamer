@@ -25,7 +25,7 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
-    {{-- блок новых подписчиков --}}
+    {{-- Блок новых подписчиков --}}
     @if($notifications->isNotEmpty())
         <div class="card mb-4 border-primary">
             <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
@@ -48,75 +48,34 @@
         </div>
     @endif
 
-    <div class="row">
-        {{-- кого я читаю --}}
-        <div class="col-md-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header bg-dark text-white">
-                    Я подписан на ({{ $following->count() }})
-                </div>
-                <div class="card-body">
-                    @forelse($following as $user)
-                        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-                            <div>
-                                <strong>{{ $user->name }}</strong>
-                                <small class="text-muted d-block">@ {{ $user->username }}</small>
-                                @if($user->pivot->status === 'partner')
-                                    <span class="badge bg-success">Партнёр</span>
-                                @else
-                                    <span class="badge bg-secondary">Подписчик</span>
-                                @endif
-                            </div>
-                            <form action="{{ route('friends.destroy', $user) }}" method="POST">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Отписаться</button>
-                            </form>
-                        </div>
-                    @empty
-                        <p class="text-muted">Вы пока ни на кого не подписаны.</p>
-                    @endforelse
-                </div>
-            </div>
+    {{-- Кого я читаю --}}
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+            Я подписан на ({{ $following->count() }})
         </div>
-
-        {{-- кто читает меня --}}
-        <div class="col-md-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header bg-dark text-white">
-                    Подписаны на меня ({{ $subscribers->count() }})
+        <div class="card-body">
+            @forelse($following as $user)
+                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                    <div>
+                        <strong>{{ $user->name }}</strong>
+                        <small class="text-muted d-block">@ {{ $user->username }}</small>
+                        @if($user->pivot->status === 'partner')
+                            <span class="badge bg-success">Партнёр</span>
+                        @else
+                            <span class="badge bg-secondary">Подписчик</span>
+                        @endif
+                    </div>
+                    <form action="{{ route('friends.destroy', $user) }}" method="POST">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Отписаться</button>
+                    </form>
                 </div>
-                <div class="card-body">
-                    @forelse($subscribers as $user)
-                        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-                            <div>
-                                <strong>{{ $user->name }}</strong>
-                                <small class="text-muted d-block">@ {{ $user->username }}</small>
-                                @if($user->pivot->status === 'partner')
-                                    <span class="badge bg-success">Партнёр</span>
-                                @else
-                                    <span class="badge bg-secondary">Подписчик</span>
-                                @endif
-                            </div>
-                            @if($following->contains($user))
-                                <form action="{{ route('friends.destroy', $user) }}" method="POST">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Отписаться</button>
-                                </form>
-                            @else
-                                <form action="{{ route('friends.store', $user) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="btn btn-sm btn-primary">Подписаться в ответ</button>
-                                </form>
-                            @endif
-                        </div>
-                    @empty
-                        <p class="text-muted">На вас пока никто не подписан.</p>
-                    @endforelse
-                </div>
-            </div>
+            @empty
+                <p class="text-muted">Вы пока ни на кого не подписаны.</p>
+            @endforelse
         </div>
+    </div>
     </div>
 </div>
 
